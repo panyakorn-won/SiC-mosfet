@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>3D Comparison: Si MOSFET vs SiC MOSFET</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,11 +13,13 @@
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       background-color: #F8FAFC;
       font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -29,6 +31,7 @@
       height: 100%;
       position: relative;
       cursor: grab;
+      touch-action: none;
     }
 
     #canvas-container:active {
@@ -43,7 +46,7 @@
       backdrop-filter: blur(8px);
       border: 1.5px solid #CBD5E1;
       border-radius: 10px;
-      padding: 10px 20px;
+      padding: 8px 16px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
       pointer-events: none;
       text-align: center;
@@ -52,7 +55,7 @@
     }
 
     .device-header .title {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 700;
       color: #0F172A;
       letter-spacing: -0.01em;
@@ -60,7 +63,7 @@
 
     .device-header .subtitle {
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       color: #475569;
       margin-top: 2px;
@@ -92,11 +95,11 @@
 
     .callout-dot {
       position: absolute;
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: #0F172A;
-      border: 2px solid #FFFFFF;
+      border: 1.5px solid #FFFFFF;
       transform: translate(-50%, -50%);
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     }
@@ -113,9 +116,9 @@
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(6px);
       border: 1.5px solid #CBD5E1;
-      border-radius: 7px;
-      padding: 5px 11px;
-      font-size: 14.5px;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 13.5px;
       font-weight: 600;
       color: #1E293B;
       white-space: nowrap;
@@ -138,43 +141,49 @@
     /* Bottom Control Dock */
     .control-dock {
       position: absolute;
-      bottom: 24px;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(12px);
       border: 1.5px solid #CBD5E1;
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 8px 12px;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
       z-index: 20;
-      flex-wrap: wrap;
-      justify-content: center;
       max-width: 96vw;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .control-dock::-webkit-scrollbar {
+      display: none;
     }
 
     .control-group {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .divider {
       width: 1.5px;
-      height: 28px;
+      height: 24px;
       background: #E2E8F0;
-      margin: 0 4px;
+      margin: 0 2px;
+      flex-shrink: 0;
     }
 
     button {
       font-family: 'IBM Plex Sans', sans-serif;
-      font-size: 14.5px;
+      font-size: 13.5px;
       font-weight: 600;
-      padding: 9px 15px;
-      border-radius: 9px;
+      padding: 8px 13px;
+      border-radius: 8px;
       border: 1.5px solid #CBD5E1;
       background: #FFFFFF;
       color: #334155;
@@ -182,8 +191,9 @@
       transition: all 0.18s ease;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     button:hover {
@@ -198,7 +208,6 @@
       color: #FFFFFF;
     }
 
-    /* Gate Voltage Switch Buttons */
     button.gate-off.active {
       background: #475569;
       border-color: #475569;
@@ -209,12 +218,12 @@
       background: #6D28D9;
       border-color: #6D28D9;
       color: #FFFFFF;
-      box-shadow: 0 0 14px rgba(109, 40, 217, 0.35);
+      box-shadow: 0 0 12px rgba(109, 40, 217, 0.35);
     }
 
     .status-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #94A3B8;
     }
@@ -228,6 +237,44 @@
       background: #F8FAFC;
       color: #0F172A;
     }
+
+    /* Mobile & Compact Screen Adjustments */
+    @media (max-width: 920px) {
+      .device-header {
+        padding: 5px 10px;
+        border-radius: 7px;
+      }
+      .device-header .title {
+        font-size: 13px;
+      }
+      .device-header .subtitle {
+        font-size: 9.5px;
+      }
+      .callout-badge {
+        padding: 2.5px 6px;
+        font-size: 10px;
+        border-width: 1px;
+        border-radius: 4px;
+      }
+      .callout-dot {
+        width: 5px;
+        height: 5px;
+      }
+      .control-dock {
+        bottom: 10px;
+        padding: 6px 8px;
+        border-radius: 10px;
+        gap: 6px;
+      }
+      button {
+        font-size: 11.5px;
+        padding: 6px 9px;
+        border-radius: 6px;
+      }
+      .divider {
+        height: 18px;
+      }
+    }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -237,11 +284,11 @@
     <div id="labels-layer">
       <div id="header-si" class="device-header">
         <div class="title">Si MOSFET</div>
-        <div class="subtitle">Bandgap 1.12 eV • Thick N⁻ Drift (10x)</div>
+        <div class="subtitle">1.12 eV • Thick Drift (10x)</div>
       </div>
       <div id="header-sic" class="device-header sic">
         <div class="title">SiC MOSFET</div>
-        <div class="subtitle">Bandgap 3.26 eV • Thin N⁻ Drift (1x)</div>
+        <div class="subtitle">3.26 eV • Thin Drift (1x)</div>
       </div>
     </div>
 
@@ -258,32 +305,30 @@
       <div class="divider"></div>
 
       <div class="control-group">
-        <button id="view-iso" class="active" onclick="setCameraView('iso')">3D Isometric</button>
-        <button id="view-front" onclick="setCameraView('front')">Front View</button>
-        <button id="view-top" onclick="setCameraView('top')">Top View</button>
-        <button id="view-side" onclick="setCameraView('side')">Side View</button>
+        <button id="view-iso" class="active" onclick="setCameraView('iso')">3D</button>
+        <button id="view-front" onclick="setCameraView('front')">Front</button>
+        <button id="view-top" onclick="setCameraView('top')">Top</button>
+        <button id="view-side" onclick="setCameraView('side')">Side</button>
         <button id="view-gate" onclick="setCameraView('gate')">Gate Zoom</button>
       </div>
 
       <div class="divider"></div>
 
       <div class="control-group">
-        <button id="btn-xray" onclick="toggleXRay()">X-Ray: Off</button>
-        <button id="btn-labels" class="active" onclick="toggleLabels()">Labels: On</button>
+        <button id="btn-xray" onclick="toggleXRay()">X-Ray</button>
+        <button id="btn-labels" class="active" onclick="toggleLabels()">Labels</button>
         <button class="reset-btn" onclick="resetSimulation()">Reset</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Scene, Camera & Renderer Setup
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#F8FAFC');
-    scene.fog = new THREE.Fog('#F8FAFC', 28, 65);
+    scene.fog = new THREE.Fog('#F8FAFC', 32, 75);
 
-    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 7.2, 16.5);
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 120);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -298,7 +343,7 @@
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.minDistance = 4;
-    controls.maxDistance = 32;
+    controls.maxDistance = 42;
     controls.maxPolarAngle = Math.PI / 2 - 0.04;
     controls.target.set(0, 1.8, 0);
 
@@ -325,9 +370,8 @@
     fillLight.position.set(-12, 8, -10);
     scene.add(fillLight);
 
-    // Engineering CAD Grid Floor
+    // Grid Floor
     const gridHelper = new THREE.GridHelper(36, 36, '#CBD5E1', '#E2E8F0');
-    gridHelper.position.y = 0;
     scene.add(gridHelper);
 
     const floorGeo = new THREE.PlaneGeometry(36, 36);
@@ -337,7 +381,7 @@
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Materials Library
+    // Materials
     const materials = {
       drainContact: new THREE.MeshStandardMaterial({ color: '#B45309', metalness: 0.75, roughness: 0.28 }),
       nSubstrate: new THREE.MeshStandardMaterial({ color: '#1E3A8A', metalness: 0.15, roughness: 0.45 }),
@@ -369,6 +413,7 @@
     let isGateOn = false;
     let isXRay = false;
     let showLabels = true;
+    let currentView = 'iso';
 
     function addOutlinedBox(parent, w, h, d, x, y, z, material, edgeColor = '#475569') {
       const geo = new THREE.BoxGeometry(w, h, d);
@@ -385,7 +430,6 @@
       return mesh;
     }
 
-    // Build MOSFET Half-Cell Cross-Section
     function buildMOSFET(offsetX, isSiC) {
       const group = new THREE.Group();
       group.position.set(offsetX, 0, 0);
@@ -394,10 +438,9 @@
       const width = 4.6;
       const depth = 3.2;
 
-      // Vertical Stack Heights
       const hDrain = 0.25;
       const hSub = 0.45;
-      const hDrift = isSiC ? 0.65 : 2.55; // SiC drift layer is significantly thinner
+      const hDrift = isSiC ? 0.65 : 2.55;
       const hPBody = 0.72;
       const hNPlus = 0.34;
       const hOxide = 0.16;
@@ -406,7 +449,7 @@
 
       let curY = 0;
 
-      // 1. Drain Metal Contact (Cu)
+      // 1. Drain Contact (Cu)
       addOutlinedBox(group, width, hDrain, depth, 0, curY + hDrain / 2, 0, materials.drainContact, '#78350F');
       curY += hDrain;
 
@@ -421,19 +464,16 @@
       const driftBottomY = curY;
       curY += hDrift;
 
-      // 4. P-Body Wells (Left & Right) + Center JFET Neck
+      // 4. P-Body & JFET Neck
       const pWidth = 1.65;
-      const jfetWidth = width - pWidth * 2; // 1.30 center gap
+      const jfetWidth = width - pWidth * 2;
       const pBodyYCenter = curY + hPBody / 2;
 
-      // Left & Right P-Body
       addOutlinedBox(group, pWidth, hPBody, depth, -(width / 2 - pWidth / 2), pBodyYCenter, 0, materials.pBody, '#92400E');
       addOutlinedBox(group, pWidth, hPBody, depth, (width / 2 - pWidth / 2), pBodyYCenter, 0, materials.pBody, '#92400E');
-
-      // Center JFET N- region
       addOutlinedBox(group, jfetWidth, hPBody, depth, 0, pBodyYCenter, 0, driftMat, isSiC ? '#0284C7' : '#64748B');
 
-      // Inversion Channels at Top Surface of P-Body under Gate
+      // Inversion Channels
       const chWidth = 0.62;
       const chHeight = 0.14;
       const chY = curY + hPBody - chHeight / 2 + 0.005;
@@ -443,7 +483,7 @@
       const chLeft = addOutlinedBox(group, chWidth, chHeight, depth * 0.99, leftChX, chY, 0, materials.channelOff, '#6D28D9');
       const chRight = addOutlinedBox(group, chWidth, chHeight, depth * 0.99, rightChX, chY, 0, materials.channelOff, '#6D28D9');
 
-      // 5. N+ Source Wells (embedded in outer top of P-Body)
+      // 5. N+ Source Wells
       const nPlusWidth = 1.03;
       const nPlusY = curY + hPBody - hNPlus / 2 + 0.01;
       addOutlinedBox(group, nPlusWidth, hNPlus, depth * 0.995, -(width / 2 - nPlusWidth / 2), nPlusY, 0, materials.nSource, '#1D4ED8');
@@ -452,19 +492,19 @@
       curY += hPBody;
       const topSiliconY = curY;
 
-      // 6. Gate Dielectric (SiO2) & Gate Electrode (Center)
-      const gateWidth = jfetWidth + chWidth * 2 + 0.24; // Covers JFET neck + both inversion channels
+      // 6. Gate Oxide & Gate Electrode
+      const gateWidth = jfetWidth + chWidth * 2 + 0.24;
       addOutlinedBox(group, gateWidth, hOxide, depth * 0.92, 0, curY + hOxide / 2, 0, materials.oxide, '#0284C7');
       const gateY = curY + hOxide + hGate / 2;
       addOutlinedBox(group, gateWidth - 0.12, hGate, depth * 0.88, 0, gateY, 0, materials.gateMetal, '#0F172A');
 
-      // 7. Source Metal Contacts (Left & Right)
+      // 7. Source Contacts
       const srcWidth = 0.92;
       const srcY = curY + hSourceCap / 2;
       addOutlinedBox(group, srcWidth, hSourceCap, depth * 0.92, -(width / 2 - srcWidth / 2), srcY, 0, materials.sourceMetal, '#7C2D12');
       addOutlinedBox(group, srcWidth, hSourceCap, depth * 0.92, (width / 2 - srcWidth / 2), srcY, 0, materials.sourceMetal, '#7C2D12');
 
-      // Electric Field Arrows above Gate (visible when +18V ON)
+      // Electric Field Arrows
       const arrowGroup = new THREE.Group();
       [-0.55, 0, 0.55].forEach(ax => {
         const dir = new THREE.Vector3(0, -1, 0);
@@ -476,7 +516,7 @@
       group.add(arrowGroup);
       eFieldArrows.push(arrowGroup);
 
-      // Electron Particles Setup
+      // Electrons
       const electronGeo = new THREE.SphereGeometry(0.085, 12, 12);
       const electronMat = new THREE.MeshBasicMaterial({ color: isSiC ? '#0284C7' : '#2563EB' });
       const count = isSiC ? 36 : 28;
@@ -493,7 +533,7 @@
           side,
           zPos,
           phase,
-          speed: isSiC ? 0.52 : 0.26, // Faster transit in SiC due to thin drift & higher electric field
+          speed: isSiC ? 0.52 : 0.26,
           isSiC,
           topY: topSiliconY - 0.12,
           channelY: chY,
@@ -503,31 +543,28 @@
         });
       }
 
-      // Register Floating 3D Callout Labels
       const headerEl = document.getElementById(isSiC ? 'header-sic' : 'header-si');
-      const topAnchor = new THREE.Vector3(offsetX, gateY + hGate / 2 + 1.15, 0);
+      const topAnchor = new THREE.Vector3(offsetX, gateY + hGate / 2 + 0.9, 0);
 
       if (!isSiC) {
-        // Left side labels on Si MOSFET
-        createCallout(new THREE.Vector3(offsetX - width / 2, srcY, depth * 0.35), -145, -24, 'Source Contact (Cu)');
-        createCallout(new THREE.Vector3(offsetX - width / 2, nPlusY, depth * 0.25), -145, -4, 'N⁺ Source Well');
-        createCallout(new THREE.Vector3(offsetX - width / 2, pBodyYCenter - 0.1, depth * 0.25), -145, 22, 'P-Body Barrier');
-        createCallout(new THREE.Vector3(offsetX - width / 2, driftYCenter, depth * 0.25), -155, 0, 'N⁻ Drift (Thick L = 10x)');
-        createCallout(new THREE.Vector3(offsetX - width / 2, hDrain + hSub / 2, depth * 0.25), -145, 8, 'N⁺ Substrate');
-        createCallout(new THREE.Vector3(offsetX - width / 2, hDrain / 2, depth * 0.25), -145, 28, 'Drain Contact (Cu)');
+        createCallout(new THREE.Vector3(offsetX - width / 2, srcY, depth * 0.35), -130, -22, 'Source (Cu)', 'Source');
+        createCallout(new THREE.Vector3(offsetX - width / 2, nPlusY, depth * 0.25), -130, -4, 'N⁺ Source Well', 'N⁺ Source');
+        createCallout(new THREE.Vector3(offsetX - width / 2, pBodyYCenter - 0.1, depth * 0.25), -130, 18, 'P-Body Barrier', 'P-Body');
+        createCallout(new THREE.Vector3(offsetX - width / 2, driftYCenter, depth * 0.25), -135, 0, 'N⁻ Drift (L = 10x)', 'N⁻ Drift (10x)');
+        createCallout(new THREE.Vector3(offsetX - width / 2, hDrain + hSub / 2, depth * 0.25), -130, 6, 'N⁺ Substrate', 'N⁺ Sub');
+        createCallout(new THREE.Vector3(offsetX - width / 2, hDrain / 2, depth * 0.25), -130, 24, 'Drain (Cu)', 'Drain (Cu)');
       } else {
-        // Right side labels on SiC MOSFET
-        createCallout(new THREE.Vector3(offsetX + gateWidth * 0.35, gateY, depth * 0.35), 140, -34, 'Gate Electrode (+18V)');
-        createCallout(new THREE.Vector3(offsetX + gateWidth * 0.45, topSiliconY + hOxide / 2, depth * 0.35), 145, -12, 'Gate Oxide (SiO₂)');
-        createCallout(new THREE.Vector3(offsetX + rightChX, chY, depth * 0.42), 145, 10, 'Inversion Channel', 'highlight');
-        createCallout(new THREE.Vector3(offsetX + width / 2, driftYCenter, depth * 0.25), 150, 26, 'Thin N⁻ Drift (L = 1x)', 'drift-sic');
-        createCallout(new THREE.Vector3(offsetX + width / 2, hDrain / 2, depth * 0.25), 145, 46, 'Drain Contact (Cu)');
+        createCallout(new THREE.Vector3(offsetX + gateWidth * 0.35, gateY, depth * 0.35), 125, -28, 'Gate (+18V)', 'Gate');
+        createCallout(new THREE.Vector3(offsetX + gateWidth * 0.45, topSiliconY + hOxide / 2, depth * 0.35), 130, -10, 'Gate Oxide (SiO₂)', 'SiO₂');
+        createCallout(new THREE.Vector3(offsetX + rightChX, chY, depth * 0.42), 130, 8, 'Inversion Channel', 'Channel', 'highlight');
+        createCallout(new THREE.Vector3(offsetX + width / 2, driftYCenter, depth * 0.25), 135, 22, 'Thin N⁻ Drift (1x)', 'N⁻ Drift (1x)', 'drift-sic');
+        createCallout(new THREE.Vector3(offsetX + width / 2, hDrain / 2, depth * 0.25), 130, 40, 'Drain (Cu)', 'Drain (Cu)');
       }
 
       return { chLeft, chRight, headerEl, topAnchor };
     }
 
-    function createCallout(anchor3D, offsetX, offsetY, text, badgeClass = '') {
+    function createCallout(anchor3D, offsetX, offsetY, fullText, shortText, badgeClass = '') {
       const labelsLayer = document.getElementById('labels-layer');
       const group = document.createElement('div');
       group.className = 'callout-group';
@@ -540,20 +577,19 @@
 
       const badge = document.createElement('div');
       badge.className = `callout-badge ${badgeClass}`;
-      badge.textContent = text;
+      badge.textContent = fullText;
 
       group.appendChild(dot);
       group.appendChild(line);
       group.appendChild(badge);
       labelsLayer.appendChild(group);
 
-      callouts.push({ anchor3D, offsetX, offsetY, group, dot, line, badge });
+      callouts.push({ anchor3D, offsetX, offsetY, fullText, shortText, group, dot, line, badge });
     }
 
     const siDevice = buildMOSFET(-3.4, false);
     const sicDevice = buildMOSFET(3.4, true);
 
-    // Interactive Controls
     function setGateState(on) {
       isGateOn = on;
       document.getElementById('btn-off').classList.toggle('active', !on);
@@ -572,33 +608,61 @@
     let targetLookAt = new THREE.Vector3(0, 1.8, 0);
     let isAnimatingCam = false;
 
-    function setCameraView(view) {
+    function getCameraPreset(view) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const isCompact = w <= 920;
+      const isPortrait = h > w;
+
+      // Zoom out automatically on narrow screens so nothing clips
+      const distScale = isPortrait ? 1.85 : (isCompact ? 1.38 : 1.0);
+
+      switch (view) {
+        case 'front':
+          return {
+            pos: new THREE.Vector3(0, 2.3, 17.5 * distScale),
+            look: new THREE.Vector3(0, 1.9, 0)
+          };
+        case 'top':
+          return {
+            pos: new THREE.Vector3(0, 18.5 * distScale, 0.1),
+            look: new THREE.Vector3(0, 1.5, 0)
+          };
+        case 'side':
+          return {
+            pos: new THREE.Vector3(17.5 * distScale, 3.0, 0),
+            look: new THREE.Vector3(0, 1.9, 0)
+          };
+        case 'gate':
+          return {
+            pos: new THREE.Vector3(1.8, 4.4, 8.2 * (isPortrait ? 1.45 : 1.1)),
+            look: new THREE.Vector3(1.6, 2.3, 0)
+          };
+        case 'iso':
+        default:
+          return {
+            pos: new THREE.Vector3(0, 7.2 * distScale, 16.5 * distScale),
+            look: new THREE.Vector3(0, 1.7, 0)
+          };
+      }
+    }
+
+    function setCameraView(view, instant = false) {
+      currentView = view;
       document.querySelectorAll('[id^="view-"]').forEach(btn => btn.classList.remove('active'));
       const activeBtn = document.getElementById(`view-${view}`);
       if (activeBtn) activeBtn.classList.add('active');
 
-      isAnimatingCam = true;
-      switch (view) {
-        case 'iso':
-          targetCamPos.set(0, 7.2, 16.5);
-          targetLookAt.set(0, 1.8, 0);
-          break;
-        case 'front':
-          targetCamPos.set(0, 2.3, 17.5);
-          targetLookAt.set(0, 2.0, 0);
-          break;
-        case 'top':
-          targetCamPos.set(0, 18.5, 0.1);
-          targetLookAt.set(0, 1.5, 0);
-          break;
-        case 'side':
-          targetCamPos.set(17.5, 3.0, 0);
-          targetLookAt.set(0, 2.0, 0);
-          break;
-        case 'gate':
-          targetCamPos.set(1.8, 4.4, 7.8);
-          targetLookAt.set(1.6, 2.4, 0);
-          break;
+      const preset = getCameraPreset(view);
+      targetCamPos.copy(preset.pos);
+      targetLookAt.copy(preset.look);
+
+      if (instant) {
+        camera.position.copy(targetCamPos);
+        controls.target.copy(targetLookAt);
+        isAnimatingCam = false;
+      } else {
+        isAnimatingCam = true;
       }
     }
 
@@ -606,9 +670,8 @@
       isXRay = !isXRay;
       const btn = document.getElementById('btn-xray');
       btn.classList.toggle('active', isXRay);
-      btn.textContent = isXRay ? 'X-Ray: On' : 'X-Ray: Off';
 
-      allMeshes.forEach(({ mesh, baseMat }) => {
+      allMeshes.forEach(({ baseMat }) => {
         if (baseMat === materials.channelOff || baseMat === materials.channelOn) return;
         baseMat.transparent = true;
         baseMat.opacity = isXRay ? 0.25 : (baseMat === materials.nDriftSi ? 0.42 : baseMat === materials.nDriftSiC ? 0.48 : baseMat === materials.oxide ? 0.65 : 1.0);
@@ -620,7 +683,6 @@
       showLabels = !showLabels;
       const btn = document.getElementById('btn-labels');
       btn.classList.toggle('active', showLabels);
-      btn.textContent = showLabels ? 'Labels: On' : 'Labels: Off';
       callouts.forEach(c => c.group.style.opacity = showLabels ? '1' : '0');
     }
 
@@ -635,20 +697,41 @@
       isAnimatingCam = false;
     });
 
-    // Update 2D Screen Projections for Labels & Headers
     function updateScreenOverlays() {
       const w = window.innerWidth;
       const h = window.innerHeight;
+      const isCompact = w <= 920;
+      const lineScale = isCompact ? 0.36 : 1.0;
 
-      [siDevice, sicDevice].forEach(dev => {
-        const proj = dev.topAnchor.clone().project(camera);
-        const x = (proj.x * 0.5 + 0.5) * w;
-        const y = (-proj.y * 0.5 + 0.5) * h;
-        dev.headerEl.style.left = `${x}px`;
-        dev.headerEl.style.top = `${y}px`;
-      });
+      // Project Headers & prevent horizontal overlap
+      const siProj = siDevice.topAnchor.clone().project(camera);
+      const sicProj = sicDevice.topAnchor.clone().project(camera);
 
+      let siX = (siProj.x * 0.5 + 0.5) * w;
+      let siY = Math.max(46, (-siProj.y * 0.5 + 0.5) * h);
+
+      let sicX = (sicProj.x * 0.5 + 0.5) * w;
+      let sicY = Math.max(46, (-sicProj.y * 0.5 + 0.5) * h);
+
+      if (isCompact) {
+        const minGap = Math.min(w * 0.46, 175);
+        const midX = (siX + sicX) * 0.5;
+        if (sicX - siX < minGap) {
+          siX = midX - minGap * 0.5;
+          sicX = midX + minGap * 0.5;
+        }
+      }
+
+      siDevice.headerEl.style.left = `${siX}px`;
+      siDevice.headerEl.style.top = `${siY}px`;
+
+      sicDevice.headerEl.style.left = `${sicX}px`;
+      sicDevice.headerEl.style.top = `${sicY}px`;
+
+      // Project Callouts with Mobile Scaling & Viewport Clamping
       callouts.forEach(c => {
+        c.badge.textContent = isCompact ? c.shortText : c.fullText;
+
         const proj = c.anchor3D.clone().project(camera);
         const x = (proj.x * 0.5 + 0.5) * w;
         const y = (-proj.y * 0.5 + 0.5) * h;
@@ -656,8 +739,20 @@
         c.dot.style.left = `${x}px`;
         c.dot.style.top = `${y}px`;
 
-        const endX = x + c.offsetX;
-        const endY = y + c.offsetY;
+        const scaledOffX = c.offsetX * lineScale;
+        const scaledOffY = c.offsetY * (isCompact ? 0.72 : 1.0);
+
+        let endX = x + scaledOffX;
+        let endY = y + scaledOffY;
+
+        // Clamp inside screen edges so labels never clip off mobile screen
+        const badgeW = c.badge.offsetWidth || 80;
+        if (c.offsetX < 0) {
+          endX = Math.max(badgeW + 6, endX);
+        } else {
+          endX = Math.min(w - badgeW - 6, endX);
+        }
+
         const dx = endX - x;
         const dy = endY - y;
         const len = Math.sqrt(dx * dx + dy * dy);
@@ -674,7 +769,6 @@
       });
     }
 
-    // Animation Loop
     const clock = new THREE.Clock();
 
     function animate() {
@@ -690,25 +784,20 @@
         }
       }
 
-      // Animate Electrons
       electrons.forEach((e, idx) => {
         if (!isGateOn) {
-          // Trapped inside N+ Source Well (thermal jitter)
           const jitterX = Math.sin(elapsed * 3.5 + idx) * 0.25;
           const jitterY = Math.cos(elapsed * 2.8 + idx * 1.3) * 0.06;
           e.mesh.position.set(e.sourceX + jitterX, e.topY + jitterY, e.zPos);
         } else {
-          // Flowing from Source -> Inversion Channel -> JFET Neck -> Down through N- Drift to Drain
           e.phase = (e.phase + dt * e.speed) % 1;
           const p = e.phase;
 
           if (p < 0.32) {
-            // Segment 1: Horizontal across Inversion Channel under Gate
             const t = p / 0.32;
             const curX = THREE.MathUtils.lerp(e.sourceX, e.channelInnerX, t);
             e.mesh.position.set(curX, e.channelY, e.zPos);
           } else {
-            // Segment 2: Vertical & spreading down through N- Drift Region to Drain
             const t = (p - 0.32) / 0.68;
             const spreadX = e.channelInnerX + e.side * (t * 0.85 * Math.sin(idx + 1));
             const curY = THREE.MathUtils.lerp(e.channelY, e.bottomY, t);
@@ -722,12 +811,18 @@
       renderer.render(scene, camera);
     }
 
-    window.addEventListener('resize', () => {
+    function handleResize() {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+      setCameraView(currentView, true);
+    }
 
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', () => setTimeout(handleResize, 120));
+
+    // Initial responsive camera position
+    setCameraView('iso', true);
     animate();
   </script>
 </body>
